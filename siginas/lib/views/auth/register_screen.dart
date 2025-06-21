@@ -18,6 +18,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  // Daftar provinsi yang akan digunakan di dropdown
+  final List<String> _provinces = const [
+    'Aceh',
+    'Sumatera Utara',
+    'Sumatera Barat',
+    'Riau',
+    'Jambi',
+    'Sumatera Selatan',
+    'Bengkulu',
+    'Lampung',
+    'Kepulauan Bangka Belitung',
+    'Kepulauan Riau',
+    'DKI Jakarta',
+    'Jawa Barat',
+    'Jawa Tengah',
+    'DI Yogyakarta',
+    'Jawa Timur',
+    'Banten',
+    'Bali',
+    'Nusa Tenggara Barat',
+    'Nusa Tenggara Timur',
+    'Kalimantan Barat',
+    'Kalimantan Tengah',
+    'Kalimantan Selatan',
+    'Kalimantan Timur',
+    'Kalimantan Utara',
+    'Gorontalo',
+    'Sulawesi Utara',
+    'Sulawesi Tengah',
+    'Sulawesi Selatan',
+    'Sulawesi Tenggara',
+    'Sulawesi Barat',
+    'Maluku',
+    'Maluku Utara',
+    'Papua',
+    'Papua Barat'
+  ];
+
+  // Daftar jenjang sekolah
+  final List<String> _schoolLevels = const ['SD', 'SMP', 'SMA'];
+
+  // State untuk menyimpan provinsi dan jenjang sekolah yang dipilih
+  String? _selectedProvince;
+  String? _selectedSchoolLevel; // State baru untuk jenjang sekolah
+
   bool _obscurePassword = true;
   bool _isLoading = false; // State untuk indikator loading
 
@@ -29,6 +74,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     if (_formKey.currentState!.validate()) {
+      if (_selectedProvince == null) {
+        _showSnackBar('Provinsi asal sekolah tidak boleh kosong',
+            isError: true);
+        return; // Hentikan proses registrasi jika provinsi belum dipilih
+      }
+      if (_selectedSchoolLevel == null) {
+        // Validasi untuk jenjang sekolah
+        _showSnackBar('Jenjang sekolah tidak boleh kosong', isError: true);
+        return; // Hentikan proses registrasi jika jenjang sekolah belum dipilih
+      }
+
       setState(() {
         _isLoading = true; // Tampilkan loading
       });
@@ -37,6 +93,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         schoolName: _schoolNameController.text.trim(),
         address: _addressController.text.trim(),
         npsn: _npsnController.text.trim(),
+        province: _selectedProvince!, // Kirim provinsi yang dipilih
+        schoolLevel:
+            _selectedSchoolLevel!, // Kirim jenjang sekolah yang dipilih
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
@@ -74,8 +133,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _schoolNameController.dispose();
     _addressController.dispose();
     _npsnController.dispose();
-    // HAPUS: Dispose _totalStudentsController
-    // _totalStudentsController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -121,6 +178,55 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 maxLines: 2,
                 validator: (value) => value == null || value.isEmpty
                     ? 'Alamat tidak boleh kosong'
+                    : null,
+              ),
+              const SizedBox(height: 16.0),
+              // Dropdown untuk Provinsi Asal Sekolah
+              DropdownButtonFormField<String>(
+                decoration: const InputDecoration(
+                  labelText: 'Provinsi Asal Sekolah',
+                  border: OutlineInputBorder(),
+                ),
+                value: _selectedProvince,
+                hint: const Text('Pilih Provinsi'),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedProvince = newValue;
+                  });
+                },
+                items: _provinces.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Provinsi asal sekolah tidak boleh kosong'
+                    : null,
+              ),
+              const SizedBox(height: 16.0),
+              // Dropdown untuk Jenjang Sekolah
+              DropdownButtonFormField<String>(
+                decoration: const InputDecoration(
+                  labelText: 'Jenjang Sekolah',
+                  border: OutlineInputBorder(),
+                ),
+                value: _selectedSchoolLevel,
+                hint: const Text('Pilih Jenjang'),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedSchoolLevel = newValue;
+                  });
+                },
+                items:
+                    _schoolLevels.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Jenjang sekolah tidak boleh kosong'
                     : null,
               ),
               const SizedBox(height: 16.0),

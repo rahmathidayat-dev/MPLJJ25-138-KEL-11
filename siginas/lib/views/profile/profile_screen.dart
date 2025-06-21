@@ -63,7 +63,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (snapshot.hasError) {
             print(
                 'DEBUG (ProfileScreen): Error loading profile: ${snapshot.error}');
-            return Center(child: Text('Gagal memuat profil: ${snapshot.error}'));
+            return Center(
+                child: Text('Gagal memuat profil: ${snapshot.error}'));
           }
           if (!snapshot.hasData ||
               snapshot.data == null ||
@@ -80,7 +81,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final int jumlahSiswa = userData['jumlah_siswa'] ?? 0;
           final String email = userData['email'] ?? 'N/A';
           final String npsn = userData['npsn'] ?? 'N/A';
-          final int tahunAkreditasi = userData['tahun_akreditasi'] ?? 0;
+          // Ambil data 'province' dari userData, default ke 'N/A' jika tidak ada
+          final String province = userData['province'] ?? 'N/A';
           final String? profileImageUrl =
               userData['profile_image_url'] as String?; // Ambil URL gambar
 
@@ -95,36 +97,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       CircleAvatar(
                         radius: 50,
                         backgroundColor: Colors.grey[300],
-                        backgroundImage: profileImageUrl != null && profileImageUrl.isNotEmpty
+                        backgroundImage: profileImageUrl != null &&
+                                profileImageUrl.isNotEmpty
                             // Ganti NetworkImage dengan CachedNetworkImageProvider
-                            ? CachedNetworkImageProvider(profileImageUrl) as ImageProvider
+                            ? CachedNetworkImageProvider(profileImageUrl)
+                                as ImageProvider
                             : null, // Jika tidak ada URL, tidak ada gambar
-                        child: profileImageUrl == null || profileImageUrl.isEmpty
-                            ? Icon(Icons.school, size: 40, color: Colors.grey[600])
-                            : null,
+                        child:
+                            profileImageUrl == null || profileImageUrl.isEmpty
+                                ? Icon(Icons.school,
+                                    size: 40, color: Colors.grey[600])
+                                : null,
                       ),
                       const SizedBox(height: 8.0),
                       Text(
                         namaSekolah,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 18),
                       ),
-                      Text('ID : ${npsn == 'N/A' ? 'Belum Ada' : npsn}',
+                      // Mengganti "ID" menjadi "NPSN"
+                      Text('NPSN : ${npsn == 'N/A' ? 'Belum Ada' : npsn}',
                           style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 24.0),
-                const Text('Alamat', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('Alamat',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 Text(alamat),
                 const SizedBox(height: 16.0),
-                const Text('Jumlah Siswa', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('Jumlah Siswa',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 Text('$jumlahSiswa Siswa'),
                 const SizedBox(height: 16.0),
-                const Text('Email', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text('Email',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
                 Text(email),
                 const SizedBox(height: 16.0),
-                const Text('Tahun Akreditasi', style: TextStyle(fontWeight: FontWeight.bold)),
-                Text(tahunAkreditasi == 0 ? 'N/A' : tahunAkreditasi.toString()),
+                // Mengganti "Tahun Akreditasi" menjadi "Provinsi Asal Sekolah"
+                const Text('Provinsi Asal Sekolah',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(province == 'N/A' ? 'Belum Ada' : province),
                 const SizedBox(height: 32.0),
                 SizedBox(
                   width: double.infinity,
@@ -133,7 +146,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => EditProfileScreen(userData: userData),
+                          builder: (context) =>
+                              EditProfileScreen(userData: userData),
                         ),
                       );
                       print(

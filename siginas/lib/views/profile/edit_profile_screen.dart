@@ -5,7 +5,7 @@ import 'package:siginas/services/storage_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:cached_network_image/cached_network_image.dart'; // Tambahkan import ini
+import 'package:cached_network_image/cached_network_image.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -26,7 +26,47 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _npsnController;
   late TextEditingController _totalStudentsController;
   late TextEditingController _emailController;
-  late TextEditingController _tahunAkreditasiController;
+
+  // Daftar provinsi yang akan digunakan di dropdown (sama seperti RegisterScreen)
+  final List<String> _provinces = const [
+    'Aceh',
+    'Sumatera Utara',
+    'Sumatera Barat',
+    'Riau',
+    'Jambi',
+    'Sumatera Selatan',
+    'Bengkulu',
+    'Lampung',
+    'Kepulauan Bangka Belitung',
+    'Kepulauan Riau',
+    'DKI Jakarta',
+    'Jawa Barat',
+    'Jawa Tengah',
+    'DI Yogyakarta',
+    'Jawa Timur',
+    'Banten',
+    'Bali',
+    'Nusa Tenggara Barat',
+    'Nusa Tenggara Timur',
+    'Kalimantan Barat',
+    'Kalimantan Tengah',
+    'Kalimantan Selatan',
+    'Kalimantan Timur',
+    'Kalimantan Utara',
+    'Gorontalo',
+    'Sulawesi Utara',
+    'Sulawesi Tengah',
+    'Sulawesi Selatan',
+    'Sulawesi Tenggara',
+    'Sulawesi Barat',
+    'Maluku',
+    'Maluku Utara',
+    'Papua',
+    'Papua Barat'
+  ];
+
+  // State untuk menyimpan provinsi yang dipilih
+  String? _selectedProvince;
 
   File? _pickedImage;
   bool _isLoading = false;
@@ -44,8 +84,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         text: (widget.userData['jumlah_siswa'] ?? 0).toString());
     _emailController =
         TextEditingController(text: widget.userData['email'] ?? '');
-    _tahunAkreditasiController = TextEditingController(
-        text: (widget.userData['tahun_akreditasi'] ?? 0).toString());
+
+    // Inisialisasi _selectedProvince dengan data yang sudah ada dari Firestore
+    _selectedProvince = widget.userData['province'] as String?;
   }
 
   // Fungsi untuk memilih gambar dari galeri atau kamera
@@ -85,6 +126,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _updateProfile() async {
     if (_formKey.currentState!.validate()) {
+      if (_selectedProvince == null) {
+        _showSnackBar('Provinsi asal sekolah tidak boleh kosong',
+            isError: true);
+        return;
+      }
+
       setState(() {
         _isLoading = true;
       });
@@ -125,8 +172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'nama_sekolah': _schoolNameController.text.trim(),
         'alamat': _addressController.text.trim(),
         'jumlah_siswa': int.tryParse(_totalStudentsController.text.trim()) ?? 0,
-        'tahun_akreditasi':
-            int.tryParse(_tahunAkreditasiController.text.trim()) ?? 0,
+        'province': _selectedProvince!, // Simpan provinsi yang dipilih
         'profile_image_url':
             profileImageUrl, // Simpan URL gambar (lama atau baru)
       };
@@ -168,7 +214,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _npsnController.dispose();
     _totalStudentsController.dispose();
     _emailController.dispose();
-    _tahunAkreditasiController.dispose();
+    // _tahunAkreditasiController.dispose(); // Dihapus karena tidak lagi digunakan
     super.dispose();
   }
 
@@ -196,7 +242,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         : (widget.userData['profile_image_url'] != null &&
                                 (widget.userData['profile_image_url'] as String)
                                     .isNotEmpty
-                            // KOREKSI DI SINI: Menggunakan CachedNetworkImageProvider
                             ? CachedNetworkImageProvider(
                                     widget.userData['profile_image_url']!)
                                 as ImageProvider
@@ -262,17 +307,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     : null,
               ),
               const SizedBox(height: 16.0),
-              _buildTextField(
-                controller: _tahunAkreditasiController,
-                labelText: 'Tahun Akreditasi',
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  if (value == null || value.isEmpty)
-                    return 'Tahun akreditasi tidak boleh kosong';
-                  if (int.tryParse(value) == null)
-                    return 'Masukkan angka yang valid';
-                  return null;
+              // Mengganti TextFormField Tahun Akreditasi dengan Dropdown Provinsi Asal Sekolah
+              DropdownButtonFormField<String>(
+                decoration: const InputDecoration(
+                  labelText: 'Provinsi Asal Sekolah',
+                  border: OutlineInputBorder(),
+                ),
+                value: _selectedProvince,
+                hint: const Text('Pilih Provinsi'),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    _selectedProvince = newValue;
+                  });
                 },
+                items: _provinces.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+                validator: (value) => value == null || value.isEmpty
+                    ? 'Provinsi asal sekolah tidak boleh kosong'
+                    : null,
               ),
               const SizedBox(height: 24.0),
               ElevatedButton(

@@ -7,139 +7,144 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Stream untuk memantau perubahan status autentikasi pengguna
+  // Stream to monitor user authentication status changes
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Mendapatkan pengguna yang sedang login
+  // Get the currently logged-in user
   User? get currentUser => _auth.currentUser;
 
-  // --- Fungsi Registrasi Pengguna Baru (Role 'school') ---
+  // --- New User Registration Function (Role 'school') ---
   Future<String?> registerUser({
     required String schoolName,
     required String address,
     required String npsn,
-    // HAPUS parameter totalStudents dari sini karena akan diinisialisasi ke 0
+    // totalStudents parameter removed here as it will be initialized to 0
     // required int totalStudents,
     required String email,
     required String password,
+    required String province, // Added province parameter
+    required String schoolLevel, // Added schoolLevel parameter
   }) async {
-    print('DEBUG (AuthService): Memulai registrasi untuk email: $email');
+    print('DEBUG (AuthService): Starting registration for email: $email');
     try {
-      // 1. Buat pengguna baru dengan email dan password di Firebase Authentication
+      // 1. Create a new user with email and password in Firebase Authentication
       UserCredential userCredential =
           await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
 
-      // Pastikan user tidak null setelah registrasi
+      // Ensure user is not null after registration
       if (userCredential.user == null) {
         print(
-            'DEBUG (AuthService): Gagal membuat pengguna, userCredential.user adalah null.');
-        return 'Gagal membuat pengguna. Silakan coba lagi.';
+            'DEBUG (AuthService): Failed to create user, userCredential.user is null.');
+        return 'Failed to create user. Please try again.';
       }
 
       print(
-          'DEBUG (AuthService): Pengguna Auth dibuat. UID: ${userCredential.user!.uid}');
+          'DEBUG (AuthService): Auth user created. UID: ${userCredential.user!.uid}');
 
-      // 2. Simpan data tambahan pengguna (profil sekolah) di Firestore
-      // UID dari Firebase Auth akan menjadi Document ID di koleksi 'users'
+      // 2. Save additional user data (school profile) in Firestore
+      // UID from Firebase Auth will be the Document ID in the 'users' collection
       await _firestore.collection('users').doc(userCredential.user!.uid).set({
-        'uid': userCredential.user!.uid, // Simpan UID juga di dokumen
+        'uid': userCredential.user!.uid, // Save UID also in the document
         'nama_sekolah': schoolName,
         'alamat': address,
         'npsn': npsn,
-        'jumlah_siswa': 0, // <<< DISET KE 0 SECARA DEFAULT SAAT REGISTRASI
+        'jumlah_siswa': 0, // <<< SET TO 0 BY DEFAULT AT REGISTRATION
         'email': email,
         'role': 'school',
         'is_verified': false,
         'created_at': FieldValue.serverTimestamp(),
         'updated_at': FieldValue.serverTimestamp(),
         'profile_image_url': null,
-        // <<< TAMBAHKAN FIELD-FIELD INI UNTUK STATUS LAPORAN AWAL >>>
+        'province': province, // <<< ADDED PROVINCE FIELD HERE
+        'schoolLevel': schoolLevel, // <<< ADDED SCHOOL_LEVEL FIELD HERE
+        // <<< ADD THESE FIELDS FOR INITIAL REPORT STATUS >>>
         'reported_students_today': 0,
         'school_has_completed_daily_report': false,
-        // 'last_daily_report_submitted_at': null, // Opsional: jika perlu timestamp awal
+        // 'last_daily_report_submitted_at': null, // Optional: if initial timestamp is needed
       });
 
-      print('DEBUG (AuthService): Dokumen pengguna Firestore berhasil dibuat.');
-      return null; // Mengembalikan null menandakan registrasi berhasil
+      print(
+          'DEBUG (AuthService): Firestore user document successfully created.');
+      return null; // Return null indicates successful registration
     } on FirebaseAuthException catch (e) {
       print(
-          'DEBUG (AuthService): Registrasi GAGAL (FirebaseAuthException). Code: ${e.code}, Message: ${e.message}');
+          'DEBUG (AuthService): Registration FAILED (FirebaseAuthException). Code: ${e.code}, Message: ${e.message}');
       switch (e.code) {
         case 'email-already-in-use':
-          return 'Email sudah digunakan oleh akun lain. Silakan gunakan email yang berbeda.';
+          return 'Email is already in use by another account. Please use a different email.';
         case 'weak-password':
-          return 'Password terlalu lemah. Password harus setidaknya 6 karakter.';
+          return 'Password is too weak. Password must be at least 6 characters.';
         case 'invalid-email':
-          return 'Format email tidak valid.';
+          return 'Invalid email format.';
         case 'operation-not-allowed':
-          return 'Registrasi dengan email/password tidak diaktifkan. Hubungi admin.';
+          return 'Email/password registration is not enabled. Please contact admin.';
         default:
-          return 'Terjadi kesalahan autentikasi: ${e.message}. Kode: ${e.code}';
+          return 'Authentication error: ${e.message}. Code: ${e.code}';
       }
     } catch (e) {
-      print('DEBUG (AuthService): Terjadi kesalahan tidak terduga: $e');
-      return 'Terjadi kesalahan tidak terduga: $e';
+      print('DEBUG (AuthService): An unexpected error occurred: $e');
+      return 'An unexpected error occurred: $e';
     }
   }
 
-  // --- Fungsi Login Pengguna ---
+  // --- User Login Function ---
   Future<String?> signIn({
     required String email,
     required String password,
   }) async {
-    print('DEBUG (AuthService): Memulai proses signIn untuk email: $email');
+    print('DEBUG (AuthService): Starting signIn process for email: $email');
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
       print(
-          'DEBUG (AuthService): signIn BERHASIL. UID: ${userCredential.user?.uid}');
-      return null; // Mengembalikan null menandakan login berhasil
+          'DEBUG (AuthService): signIn SUCCESS. UID: ${userCredential.user?.uid}');
+      return null; // Return null indicates successful login
     } on FirebaseAuthException catch (e) {
       print(
-          'DEBUG (AuthService): signIn GAGAL (FirebaseAuthException). Code: ${e.code}, Message: ${e.message}');
+          'DEBUG (AuthService): signIn FAILED (FirebaseAuthException). Code: ${e.code}, Message: ${e.message}');
       switch (e.code) {
         case 'user-not-found':
-          return 'Pengguna tidak ditemukan untuk email tersebut.';
+          return 'User not found for that email.';
         case 'wrong-password':
-          return 'Password salah. Silakan coba lagi.';
+          return 'Incorrect password. Please try again.';
         case 'invalid-email':
-          return 'Format email tidak valid.';
+          return 'Invalid email format.';
         case 'user-disabled':
-          return 'Akun pengguna ini telah dinonaktifkan.';
+          return 'This user account has been disabled.';
         case 'network-request-failed':
-          return 'Tidak ada koneksi internet. Silakan periksa koneksi Anda.';
+          return 'No internet connection. Please check your connection.';
         case 'too-many-requests':
-          return 'Terlalu banyak percobaan login. Silakan coba lagi nanti.';
+          return 'Too many login attempts. Please try again later.';
         case 'operation-not-allowed':
-          return 'Login dengan email/password tidak diaktifkan. Hubungi admin.';
+          return 'Email/password login is not enabled. Please contact admin.';
         default:
-          return 'Terjadi kesalahan login: ${e.message}. Kode: ${e.code}';
+          return 'Login error: ${e.message}. Code: ${e.code}';
       }
     } catch (e) {
-      print('DEBUG (AuthService): signIn GAGAL (Error Umum). Error: $e');
-      return 'Terjadi kesalahan tidak terduga: $e';
+      print('DEBUG (AuthService): signIn FAILED (General Error). Error: $e');
+      return 'An unexpected error occurred: $e';
     }
   }
 
-  // --- Fungsi Logout Pengguna ---
+  // --- User Logout Function ---
   Future<void> signOut() async {
-    print('DEBUG (AuthService): Memulai proses signOut...');
+    print('DEBUG (AuthService): Starting signOut process...');
     try {
       await _auth.signOut();
-      print('DEBUG (AuthService): signOut BERHASIL.');
+      print('DEBUG (AuthService): signOut SUCCESS.');
     } catch (e) {
-      print('DEBUG (AuthService): signOut GAGAL dengan error: $e');
+      print('DEBUG (AuthService): signOut FAILED with error: $e');
     }
   }
 
-  // --- Fungsi untuk Mendapatkan Role Pengguna dari Firestore ---
+  // --- Function to Get User Role from Firestore ---
   Future<String?> getUserRole(String uid) async {
-    print('DEBUG (AuthService): Mengambil role untuk UID: $uid');
+    print('DEBUG (AuthService): Fetching role for UID: $uid');
     try {
       DocumentSnapshot userDoc = await _firestore
           .collection('users')
@@ -149,25 +154,24 @@ class AuthService {
 
       if (userDoc.exists) {
         final role = userDoc.get('role') as String?;
-        print('DEBUG (AuthService): Role ditemukan: $role');
+        print('DEBUG (AuthService): Role found: $role');
         return role;
       }
-      print(
-          'DEBUG (AuthService): Dokumen pengguna TIDAK ditemukan untuk UID: $uid');
+      print('DEBUG (AuthService): User document NOT found for UID: $uid');
       return null;
     } on FirebaseException catch (e) {
       print(
-          'DEBUG (AuthService): FirebaseException saat mengambil role: ${e.code} - ${e.message}');
+          'DEBUG (AuthService): FirebaseException while getting role: ${e.code} - ${e.message}');
       return null;
     } catch (e) {
-      print('DEBUG (AuthService): Error umum saat mengambil role pengguna: $e');
+      print('DEBUG (AuthService): General error while getting user role: $e');
       return null;
     }
   }
 
-  // --- Fungsi untuk Mendapatkan Detail Pengguna dari Firestore ---
+  // --- Function to Get User Details from Firestore ---
   Future<Map<String, dynamic>?> getUserDetails(String uid) async {
-    print('DEBUG (AuthService): Mengambil detail pengguna untuk UID: $uid');
+    print('DEBUG (AuthService): Fetching user details for UID: $uid');
     try {
       DocumentSnapshot userDoc = await _firestore
           .collection('users')
@@ -176,19 +180,19 @@ class AuthService {
           .timeout(const Duration(seconds: 10));
       if (userDoc.exists) {
         final data = userDoc.data() as Map<String, dynamic>?;
-        print('DEBUG (AuthService): Detail pengguna ditemukan.');
+        print('DEBUG (AuthService): User details found.');
         return data;
       }
       print(
-          'DEBUG (AuthService): Dokumen detail pengguna TIDAK ditemukan untuk UID: $uid');
+          'DEBUG (AuthService): User details document NOT found for UID: $uid');
       return null;
     } on FirebaseException catch (e) {
       print(
-          'DEBUG (AuthService): FirebaseException saat mengambil detail: ${e.code} - ${e.message}');
+          'DEBUG (AuthService): FirebaseException while getting details: ${e.code} - ${e.message}');
       return null;
     } catch (e) {
       print(
-          'DEBUG (AuthService): Error umum saat mengambil detail pengguna: $e');
+          'DEBUG (AuthService): General error while getting user details: $e');
       return null;
     }
   }

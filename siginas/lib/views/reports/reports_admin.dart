@@ -116,21 +116,21 @@ class _ReportsAdminState extends State<ReportsAdmin> {
               value: _selectedJenjang ?? 'Semua Jenjang',
             ),
             const SizedBox(height: 8.0),
-            GestureDetector(
-              onTap: () => _selectDate(context),
-              child: AbsorbPointer(
-                child: TextField(
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
-                    labelText: _selectedDate == null
-                        ? 'Pilih Tanggal'
-                        : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
-                    suffixIcon: const Icon(Icons.calendar_today),
-                  ),
-                  readOnly: true,
-                ),
-              ),
-            ),
+            // GestureDetector(
+            //   onTap: () => _selectDate(context),
+            //   child: AbsorbPointer(
+            //     child: TextField(
+            //       decoration: InputDecoration(
+            //         border: const OutlineInputBorder(),
+            //         labelText: _selectedDate == null
+            //             ? 'Pilih Tanggal'
+            //             : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
+            //         suffixIcon: const Icon(Icons.calendar_today),
+            //       ),
+            //       readOnly: true,
+            //     ),
+            //   ),
+            // ),
             const SizedBox(height: 16.0),
             // Menggunakan widget yang mengambil data dari Firestore
             _buildSchoolReportsDataTableFromFirestore(),
