@@ -30,15 +30,9 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
     super.initState();
     // Inisialisasi model Gemini.
     _model = GenerativeModel(
-<<<<<<< Updated upstream
       model: 'gemini-1.5-flash', // ✅ Gunakan model yang valid
       apiKey:
           'AIzaSyCczypulZKnwl6MAI3x87nIb18BRuyBG0U', // Ganti dengan API key-mu
-=======
-      model: 'gemini-pro',
-      apiKey:
-          'AIzaSyA2FKW-b9qGWKMx9lkHzcFpvidRvlevfes', // Ganti dengan API Key kamu
->>>>>>> Stashed changes
     );
     _chat = _model.startChat();
 
@@ -54,17 +48,23 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
 
     if (currentUser != null) {
       try {
-        DocumentSnapshot userDoc = await _firestore.collection('users').doc(currentUser.uid).get();
+        DocumentSnapshot userDoc =
+            await _firestore.collection('users').doc(currentUser.uid).get();
         if (userDoc.exists && userDoc.data() != null) {
-          fetchedUserName = (userDoc.data() as Map<String, dynamic>)['name'] ?? currentUser.email ?? 'Pengguna';
-          fetchedUserRole = (userDoc.data() as Map<String, dynamic>)['role'] ?? 'Tidak Diketahui';
+          fetchedUserName = (userDoc.data() as Map<String, dynamic>)['name'] ??
+              currentUser.email ??
+              'Pengguna';
+          fetchedUserRole = (userDoc.data() as Map<String, dynamic>)['role'] ??
+              'Tidak Diketahui';
         } else {
-          fetchedUserName = currentUser.email ?? 'Pengguna'; // Fallback ke email jika dokumen tidak ada
+          fetchedUserName = currentUser.email ??
+              'Pengguna'; // Fallback ke email jika dokumen tidak ada
           fetchedUserRole = "Tidak Diketahui";
         }
       } catch (e) {
         print("Error fetching user data: $e");
-        fetchedUserName = currentUser.email ?? 'Pengguna'; // Fallback ke email jika error
+        fetchedUserName =
+            currentUser.email ?? 'Pengguna'; // Fallback ke email jika error
         fetchedUserRole = "Tidak Diketahui";
       }
     }
@@ -73,7 +73,10 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
       _userName = fetchedUserName;
       _userRole = fetchedUserRole;
       // Tambahkan pesan selamat datang dari chatbot setelah data pengguna diambil
-      _messages.insert(0, {'role': 'bot', 'text': 'Halo, $_userName! Apakah ada yang bisa saya bantu?'});
+      _messages.insert(0, {
+        'role': 'bot',
+        'text': 'Halo, $_userName! Apakah ada yang bisa saya bantu?'
+      });
     });
   }
 
@@ -114,7 +117,8 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
           style: TextStyle(color: Colors.white), // Warna teks putih
         ),
         backgroundColor: Colors.blueAccent, // Warna latar belakang AppBar
-        iconTheme: const IconThemeData(color: Colors.white), // Warna ikon (misal: tombol kembali)
+        iconTheme: const IconThemeData(
+            color: Colors.white), // Warna ikon (misal: tombol kembali)
       ),
       body: Column(
         children: [
@@ -153,7 +157,8 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    onSubmitted: (value) => _sendMessage(), // Panggil _sendMessage saat Enter ditekan
+                    onSubmitted: (value) =>
+                        _sendMessage(), // Panggil _sendMessage saat Enter ditekan
                     decoration: const InputDecoration(
                       hintText: 'Ketik pesan...',
                       border: OutlineInputBorder(),
@@ -162,7 +167,9 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.send),
-                  onPressed: _isLoading ? null : _sendMessage, // Nonaktifkan tombol saat loading
+                  onPressed: _isLoading
+                      ? null
+                      : _sendMessage, // Nonaktifkan tombol saat loading
                 ),
               ],
             ),

@@ -22,8 +22,8 @@ class AuthService {
     // required int totalStudents,
     required String email,
     required String password,
-    required String province, // Added province parameter
-    required String schoolLevel, // Added schoolLevel parameter
+    required String provinsi, // Added provinsi parameter
+    required String jenjang, // Added schoolLevel parameter
   }) async {
     print('DEBUG (AuthService): Starting registration for email: $email');
     try {
@@ -58,8 +58,8 @@ class AuthService {
         'created_at': FieldValue.serverTimestamp(),
         'updated_at': FieldValue.serverTimestamp(),
         'profile_image_url': null,
-        'province': province, // <<< ADDED PROVINCE FIELD HERE
-        'schoolLevel': schoolLevel, // <<< ADDED SCHOOL_LEVEL FIELD HERE
+        'provinsi': provinsi, // <<< ADDED provinsi FIELD HERE
+        'jenjang': jenjang, // <<< ADDED SCHOOL_LEVEL FIELD HERE
         // <<< ADD THESE FIELDS FOR INITIAL REPORT STATUS >>>
         'reported_students_today': 0,
         'school_has_completed_daily_report': false,

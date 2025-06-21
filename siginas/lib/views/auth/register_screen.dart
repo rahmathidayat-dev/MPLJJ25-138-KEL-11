@@ -93,9 +93,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         schoolName: _schoolNameController.text.trim(),
         address: _addressController.text.trim(),
         npsn: _npsnController.text.trim(),
-        province: _selectedProvince!, // Kirim provinsi yang dipilih
-        schoolLevel:
-            _selectedSchoolLevel!, // Kirim jenjang sekolah yang dipilih
+        provinsi: _selectedProvince!, // Kirim provinsi yang dipilih
+        jenjang: _selectedSchoolLevel!, // Kirim jenjang sekolah yang dipilih
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );

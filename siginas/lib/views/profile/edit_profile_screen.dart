@@ -86,7 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         TextEditingController(text: widget.userData['email'] ?? '');
 
     // Inisialisasi _selectedProvince dengan data yang sudah ada dari Firestore
-    _selectedProvince = widget.userData['province'] as String?;
+    _selectedProvince = widget.userData['provinsi'] as String?;
   }
 
   // Fungsi untuk memilih gambar dari galeri atau kamera
@@ -172,7 +172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'nama_sekolah': _schoolNameController.text.trim(),
         'alamat': _addressController.text.trim(),
         'jumlah_siswa': int.tryParse(_totalStudentsController.text.trim()) ?? 0,
-        'province': _selectedProvince!, // Simpan provinsi yang dipilih
+        'provinsi': _selectedProvince!, // Simpan provinsi yang dipilih
         'profile_image_url':
             profileImageUrl, // Simpan URL gambar (lama atau baru)
       };
