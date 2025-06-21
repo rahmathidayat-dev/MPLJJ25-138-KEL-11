@@ -21,8 +21,15 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
   void initState() {
     super.initState();
     _model = GenerativeModel(
+<<<<<<< Updated upstream
       model: 'gemini-1.5-flash', // ✅ Gunakan model yang valid
-      apiKey: 'AIzaSyCczypulZKnwl6MAI3x87nIb18BRuyBG0U', // Ganti dengan API key-mu
+      apiKey:
+          'AIzaSyCczypulZKnwl6MAI3x87nIb18BRuyBG0U', // Ganti dengan API key-mu
+=======
+      model: 'gemini-pro',
+      apiKey:
+          'AIzaSyA2FKW-b9qGWKMx9lkHzcFpvidRvlevfes', // Ganti dengan API Key kamu
+>>>>>>> Stashed changes
     );
     _chat = _model.startChat();
   }
