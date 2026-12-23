@@ -91,6 +91,8 @@ Chatbot memanggil Gemini melalui **Firebase AI Logic**, jadi key Gemini tidak di
 
 1. Buka Firebase Console, lalu pilih **AI Services > AI Logic**.
 2. Aktifkan **Gemini Developer API**.
-3. Jalankan `flutter pub get`, lalu `flutter run`.
+3. Daftarkan aplikasi Android di **App Check** dengan Play Integrity.
+4. Jalankan `flutter pub get`, lalu `flutter run`.
+5. Untuk versi debug, salin token debug dari log dan daftarkan di **App Check > Manage debug tokens**. Jangan simpan token itu di repo.
 
 Key di `google-services.json` dan `firebase_options.dart` adalah key Firebase. Jangan masukkan *Generative Language API* ke daftar API yang diizinkan untuk key tersebut.

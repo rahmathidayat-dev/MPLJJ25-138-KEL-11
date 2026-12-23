@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // Import Firebase Auth
 import 'package:cloud_firestore/cloud_firestore.dart'; // Import Cloud Firestore
 
@@ -29,8 +30,10 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
   void initState() {
     super.initState();
     // Key Gemini disimpan oleh Firebase AI Logic, jangan ditulis di aplikasi.
-    _model = FirebaseAI.googleAI(auth: _auth)
-        .generativeModel(model: 'gemini-3.5-flash-lite');
+    _model = FirebaseAI.googleAI(
+      appCheck: FirebaseAppCheck.instance,
+      auth: _auth,
+    ).generativeModel(model: 'gemini-3.5-flash-lite');
     _chat = _model.startChat();
 
     // Ambil peran dan nama pengguna, lalu tambahkan pesan selamat datang
