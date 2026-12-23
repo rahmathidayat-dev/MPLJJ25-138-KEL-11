@@ -82,3 +82,15 @@ Dengan **SiGiNas**, program bantuan gizi dapat berjalan lebih transparan, efisie
 👥 **Kelompok 11**  
 - **Najhan Ibra Susatiawan** (NIM: 22343007)  
 - **Rahmat Hidayat** (NIM: 22343027)
+
+---
+
+## 🔐 Chatbot dan API Key
+
+Chatbot memanggil Gemini melalui **Firebase AI Logic**, jadi key Gemini tidak disimpan di kode maupun di APK.
+
+1. Buka Firebase Console, lalu pilih **AI Services > AI Logic**.
+2. Aktifkan **Gemini Developer API**.
+3. Jalankan `flutter pub get`, lalu `flutter run`.
+
+Key di `google-services.json` dan `firebase_options.dart` adalah key Firebase. Jangan masukkan *Generative Language API* ke daftar API yang diizinkan untuk key tersebut.

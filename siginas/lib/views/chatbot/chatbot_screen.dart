@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_auth/firebase_auth.dart'; // Import Firebase Auth
 import 'package:cloud_firestore/cloud_firestore.dart'; // Import Cloud Firestore
 
@@ -28,12 +28,9 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
   @override
   void initState() {
     super.initState();
-    // Inisialisasi model Gemini.
-    _model = GenerativeModel(
-      model: 'gemini-1.5-flash', // ✅ Gunakan model yang valid
-      apiKey:
-          'AIzaSyCczypulZKnwl6MAI3x87nIb18BRuyBG0U', // Ganti dengan API key-mu
-    );
+    // Key Gemini disimpan oleh Firebase AI Logic, jangan ditulis di aplikasi.
+    _model = FirebaseAI.googleAI(auth: _auth)
+        .generativeModel(model: 'gemini-3.5-flash-lite');
     _chat = _model.startChat();
 
     // Ambil peran dan nama pengguna, lalu tambahkan pesan selamat datang
@@ -98,8 +95,12 @@ class _ChatBotScreenState extends State<ChatBotScreen> {
         _messages.add({'role': 'bot', 'text': output});
       });
     } catch (e) {
+      debugPrint('Gagal memanggil Gemini: $e');
       setState(() {
-        _messages.add({'role': 'bot', 'text': '❌ Error: $e'});
+        _messages.add({
+          'role': 'bot',
+          'text': 'Chatbot sedang tidak tersedia. Silakan coba lagi nanti.'
+        });
       });
     } finally {
       setState(() {
